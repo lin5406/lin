@@ -13,8 +13,12 @@
    恢復就全新載入（檔案走瀏覽器快取/ETag 重新驗證，不必全部重下載）；
    進 bfcache 前先暫停所有影音，避免恢復瞬間雙聲。 */
 window.__bfcacheReloadArmed=true;
-window.addEventListener("pageshow",function(e){if(e.persisted)location.reload();});
-window.addEventListener("pagehide",function(e){if(!e.persisted)return;
+window.addEventListener("pageshow",function(e){if(e.persisted||window.__glReleased)location.reload();});
+window.addEventListener("pagehide",function(e){
+  /* 離開/進 bfcache 前先釋放 WebGL context：舊 context 若還佔著，
+     第二次進入（或新分頁）建立新 context 就會失敗跳錯誤。 */
+  if(window.__releaseGL)window.__releaseGL();
+  if(!e.persisted)return;
   var m=document.querySelectorAll("video,audio");
   for(var i=0;i<m.length;i++){try{m[i].pause();}catch(err){}}});
 </script>
@@ -82,8 +86,10 @@ button:disabled{opacity:.55;cursor:default}
 #btnIntroSkip{background:rgba(10,30,50,.72)}
 #introProgWrap{position:absolute;left:0;right:0;bottom:0;height:4px;z-index:2;background:rgba(255,255,255,.22)}
 #introProg{height:100%;width:0;background:linear-gradient(90deg,#ff5fa2,#ffb84d,#ffe970)}
-#err{position:fixed;inset:auto 12px 150px 12px;z-index:50;background:#8c1d18;color:#fff;border-radius:12px;padding:12px;display:none;font-size:14px;line-height:1.5}
-#loading{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 112px);transform:translateX(-50%);z-index:11;background:rgba(20,40,60,.65);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+#err{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:min(92vw,480px);z-index:94;background:rgba(13,43,68,.97);color:#fff8e7;border:1.5px solid rgba(255,217,112,.75);border-radius:18px;padding:20px 18px 16px;display:none;font-size:16px;font-weight:600;line-height:1.65;text-align:center;white-space:pre-line;box-shadow:0 18px 60px rgba(0,20,40,.55)}
+#glReloadBtn{display:block;margin:16px auto 2px;background:linear-gradient(180deg,#ffb84d,#f07f2e);border:2px solid #ffe2ae;color:#fff;font-size:17px;font-weight:800;padding:13px 26px;min-height:54px;border-radius:999px;box-shadow:0 10px 30px rgba(240,127,46,.5)}
+#loading{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 112px);transform:translateX(-50%);z-index:30;background:rgba(20,40,60,.8);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;white-space:nowrap}
+@media(max-width:560px){#loading{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 168px)}}
 #lyric{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px);z-index:14;width:min(94vw,760px);text-align:center;pointer-events:none;display:none}
 #lyric.show{display:block}
 #lyric.tap-hidden{display:none}
@@ -893,19 +899,98 @@ var __coarse=!!(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches
 var __isMobile=!!((navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(__coarse&&Math.min(window.innerWidth||9999,window.innerHeight||9999)<900));
 var __weak=__lowHash||__isMobile||(!!navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency||4)<=4||Math.min(window.innerWidth||9999,window.innerHeight||9999)<420;
 window.__ctxLost=false;
-function __showReload(msg){var L=$("loading");L.style.display="block";L.textContent=msg;L.style.cursor="pointer";L.onclick=function(){try{location.hash="low=1";}catch(e){}location.reload();};}
-function __fatal(e){var d=$("err");d.style.display="block";d.textContent="⚠️ 載入出問題："+((e&&e.message)||e||"請重新整理");__showReload("🔄 點此以省電模式重新載入");}
+/* 友善提示卡：不跳英文紅框；「省電模式重新載入」是卡片內的大按鈕，
+   完整可見、不被底部功能按鈕遮擋（z-index 94，高於所有按鈕列）。 */
+function __showReload(msg,detail){
+  var d=$("err");
+  if(detail)d.textContent=detail;
+  else if(!d.textContent)d.textContent="🌊 畫面準備中…";
+  d.style.display="block";
+  var b=document.getElementById("glReloadBtn");
+  if(!b){b=document.createElement("button");b.id="glReloadBtn";b.type="button";}
+  b.textContent=msg;
+  b.onclick=function(){try{location.hash="low=1";}catch(e){}location.reload();};
+  if(b.parentNode!==d)d.appendChild(b);
+  b.style.display="block";
+  $("loading").style.display="none";
+  window.__glReloadVisible=true;
+}
+function __fatal(e){
+  var m=String((e&&e.message)||e||"");
+  if(window.__transientErrors)window.__transientErrors.push("fatal:"+m);
+  var gl=/webgl|context/i.test(m);
+  __showReload("🔄 以省電模式重新載入",gl
+    ?"🌊 3D 畫面暫時開不起來\n手機同時開太多分頁、或上一個畫面還沒釋放時，容易發生。請先關閉其他分頁，再點下方按鈕重新載入。"
+    :"🌊 載入暫時出問題\n請點下方按鈕重新載入；若還是不行，關閉其他分頁後再試一次。");
+}
 var __TOTAL_STEPS=166;
 var __threeWait=0,__threeRetried=false;
+/* WebGL context 建立失敗自動降級重試（手機第二次進入/多分頁時舊 context
+   未釋放、或 GPU 要求過高，是跳「Error creating WebGL context」的主因）：
+   每次嘗試都用全新 canvas（失敗過的 canvas 不能換模式重用），逐級降低
+   antialias／powerPreference，alpha/stencil 關、depth 保留（關了 3D 前後
+   順序會亂），整輪失敗等舊 context 釋放後再重試兩輪，全部失敗才顯示
+   友善提示卡，不直接跳英文紅框。手機第一嘗試就用最保守規格。 */
+function __tryRenderer(attrs){
+  window.__glAttempts=(window.__glAttempts||0)+1;
+  var cv=document.createElement("canvas"),ctx=null;
+  try{ctx=cv.getContext("webgl2",attrs);}catch(e){}
+  if(!ctx){try{cv.width=cv.height=0;}catch(e){}return null;}
+  try{
+    return new THREE.WebGLRenderer({canvas:cv,context:ctx,
+      antialias:!!attrs.antialias,alpha:false,stencil:false,depth:true,
+      powerPreference:attrs.powerPreference||"default",
+      failIfMajorPerformanceCaveat:false});
+  }catch(e){
+    try{var le=ctx.getExtension("WEBGL_lose_context");if(le)le.loseContext();}catch(_){}
+    return null;
+  }
+}
+function __createRendererAsync(done){
+  if(window.__glRenderer&&window.__releaseGL)window.__releaseGL(); /* 建立前釋放舊 context */
+  var base={alpha:false,depth:true,stencil:false,premultipliedAlpha:false,
+    preserveDrawingBuffer:false,failIfMajorPerformanceCaveat:false};
+  function attrs(aa,pp,extra){var o={};for(var k in base)o[k]=base[k];
+    o.antialias=aa;o.powerPreference=pp;if(extra)for(var j in extra)o[j]=extra[j];return o;}
+  var chain=__weak
+    ?[attrs(false,"low-power"),attrs(false,"default"),attrs(false,"low-power",{desynchronized:true})]
+    :[attrs(true,"high-performance"),attrs(false,"low-power"),attrs(false,"default"),attrs(false,"low-power",{desynchronized:true})];
+  var pass=0;
+  function attemptPass(){
+    if(document.hidden){ /* 背景分頁建 context 易失敗：等回到前景再建 */
+      document.addEventListener("visibilitychange",function vis(){
+        if(!document.hidden){document.removeEventListener("visibilitychange",vis);attemptPass();}});
+      return;}
+    for(var i=0;i<chain.length;i++){
+      var r=__tryRenderer(chain[i]);
+      if(r){window.__glPasses=pass+1;window.__glDegraded=(i>0||pass>0);
+        done(r,{degraded:window.__glDegraded});return;}
+    }
+    pass++;
+    if(pass<3){ /* 舊 context 釋放需要時間：等一下整輪重試 */
+      var L=$("loading");L.style.display="block";
+      L.textContent="🌊 畫面準備中…（自動重試）";
+      setTimeout(attemptPass,pass===1?900:1700);return;}
+    window.__glPasses=pass;done(null,null);
+  }
+  attemptPass();
+}
 function startScene(){
   if(!(window.THREE&&THREE.WebGLRenderer)){ /* three.js 背景載入中：封面/影片照常，等它到再建場景 */
     __threeWait++;
     if(__threeWait===100&&!__threeRetried){__threeRetried=true;window.__threeRetried=true;
       var sc=document.createElement("script");sc.src="assets/three.min.js";
       document.head.appendChild(sc);} /* 載入失敗/快取損壞：只在失敗時繞快取重抓一次 */
-    if(__threeWait>220){__showReload("🔄 載入較慢，點此重新載入");return;}
+    if(__threeWait>220){__showReload("🔄 重新載入","🌊 載入較慢\n網路或裝置忙碌中，可再等一下，或點下方按鈕重新載入。");return;}
     setTimeout(startScene,120);return;}
-  var gen;try{gen=initScene();}catch(e){__fatal(e);return;}
+  if(window.__sceneStarting)return;window.__sceneStarting=true;
+  __createRendererAsync(function(renderer,info){
+    if(!renderer){__fatal(new Error("WebGL context creation failed after retries"));return;}
+    var gen;try{gen=initScene(renderer,info);}catch(e){__fatal(e);return;}
+    runSlices(gen);
+  });
+}
+function runSlices(gen){
   var t0=performance.now(),steps=0,lastRender=0,partialOK=true;
   function slice(){
     var s0=performance.now();
@@ -928,11 +1013,14 @@ function startScene(){
 }
 /* 海報先畫出來，再分段建置場景，不堵主執行緒 */
 requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(startScene,30);});});
-function* initScene(){
-var weak=__weak;
+function* initScene(renderer,glInfo){
+var weak=__weak||!!(glInfo&&glInfo.degraded); /* 降級才建起來＝裝置吃緊，全程弱機規格 */
+if(glInfo&&glInfo.degraded)window.__prCap=Math.min(window.__prCap||99,1);
+if(__lowHash)window.__prCap=Math.min(window.__prCap||99,0.85); /* 省電模式像素比再降 */
 var container=$("scene");
-var renderer=new THREE.WebGLRenderer({antialias:!weak,alpha:false,stencil:false,powerPreference:weak?"default":"high-performance",failIfMajorPerformanceCaveat:false});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+window.__glRenderer=renderer;
+renderer.shadowMap.enabled=!__lowHash; /* 省電模式關陰影；手機弱機陰影節流更新（見下） */
+renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true; /* 陰影依幀率節流更新 */
 var __loseExt=null;try{__loseExt=renderer.getContext().getExtension("WEBGL_lose_context");}catch(e){}
 try{var __dbg=renderer.getContext().getExtension("WEBGL_debug_renderer_info");
@@ -941,22 +1029,57 @@ try{var __dbg=renderer.getContext().getExtension("WEBGL_debug_renderer_info");
 }catch(e){}
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 container.appendChild(renderer.domElement);
-/* GPU context 遺失（第二次進入/切換 App 常見）從建置一開始就掛恢復：
-   先嘗試 restore，逾時以省電模式重載一次，不留黑畫面。 */
+/* GPU context 釋放與恢復：
+   - 切到背景（visibilitychange hidden）主動 loseContext 釋放 GPU，
+     讓新分頁/第二次進入建得起來；回到前景 restoreContext 回復，
+     回復不了才以省電模式重載一次，不留黑畫面。
+   - pagehide（離開/bfcache）完整 dispose＋loseContext（head 已掛呼叫）。
+   - 非預期遺失：先嘗試 restore，逾時省電模式重載。 */
+var __ctxTimers=[];
+function __clearCtxTimers(){__ctxTimers.forEach(function(t){clearTimeout(t);});__ctxTimers=[];}
+function __showPosterWait(){
+  var pb=$("poster");if(pb){pb.classList.add("with-bg");pb.classList.remove("gone");}
+  var L=$("loading");L.style.display="block";L.textContent="🌊 畫面回復中…";
+}
+function __ctxWatchdog(){
+  __ctxTimers.push(setTimeout(function(){
+    if(!window.__ctxLost||document.hidden)return;
+    if(!__lowHash){try{location.hash="low=1";}catch(err){}location.reload();}
+    else __showReload("🔄 重新載入","🌊 畫面回復不了\n請先關閉其他分頁，再點下方按鈕重新載入。");
+  },8000));
+}
+window.__releaseGL=function(){
+  if(window.__glReleased)return;window.__glReleased=true;
+  __clearCtxTimers();
+  try{renderer.dispose();}catch(e){}
+  try{if(__loseExt)__loseExt.loseContext();}catch(e){}
+};
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    if(__loseExt&&!window.__ctxLost&&!window.__glReleased){
+      window.__glSuspended=true;window.__ctxLost=true;__showPosterWait();
+      try{__loseExt.loseContext();}catch(e){}
+    }
+  }else if(window.__glSuspended){
+    try{if(__loseExt)__loseExt.restoreContext();}catch(e){}
+    __ctxWatchdog(); /* 回復逾時→省電重載/友善提示 */
+  }
+});
 renderer.domElement.addEventListener("webglcontextlost",function(e){e.preventDefault();
   window.__ctxLost=true;window.__ctxLostCount=(window.__ctxLostCount||0)+1;
-  var pb=$("poster");if(pb){pb.classList.add("with-bg");pb.classList.remove("gone");}
-  $("loading").style.display="block";$("loading").textContent="🌊 畫面回復中…";
-  setTimeout(function(){try{if(__loseExt)__loseExt.restoreContext();}catch(err){}},1200);
-  setTimeout(function(){if(window.__ctxLost){
-    if(!__lowHash){try{location.hash="low=1";}catch(err){}location.reload();}
-    else __showReload("🔄 點此重新載入");}},7000);});
-renderer.domElement.addEventListener("webglcontextrestored",function(){window.__ctxLost=false;
+  if(window.__glSuspended||document.hidden)return; /* 主動釋放：等回到前景回復 */
+  __showPosterWait();
+  __ctxTimers.push(setTimeout(function(){try{if(__loseExt)__loseExt.restoreContext();}catch(err){}},1200));
+  __ctxWatchdog();});
+renderer.domElement.addEventListener("webglcontextrestored",function(){
+  window.__ctxLost=false;window.__glSuspended=false;__clearCtxTimers();
+  var d=$("err");if(d)d.style.display="none";window.__glReloadVisible=false;
   try{resize();scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});
     renderer.shadowMap.needsUpdate=true;}catch(err){}
   if(window.__sceneReady){$("poster").classList.add("gone");$("loading").style.display="none";}});
 renderer.domElement.addEventListener("webglcontextcreationerror",function(){
-  __showReload("🔄 點此以省電模式重新載入");});
+  if(window.__glRenderer)return; /* 已降級重試成功者不跳提示 */
+  __fatal(new Error("WebGL context creation error"));});
 var scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xeec39a,170,460);
 var camera=new THREE.PerspectiveCamera(50,1,0.1,3200);
@@ -970,7 +1093,7 @@ controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
 function resize(){
   var w=container.clientWidth,h=container.clientHeight;
   if(!w||!h||!isFinite(w/h))return; /* 零尺寸防護：不讓 aspect 變 NaN */
-  var cap=weak?1.25:1.5,maxPx=weak?950000:2400000; /* 像素比＋總像素雙上限 */
+  var cap=weak?1:1.5,maxPx=weak?750000:2400000; /* 手機像素比上限1＋總像素雙上限，保守防 GPU 過載 */
   var pr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(maxPx/(w*h)),window.__prCap||99);
   renderer.setPixelRatio(Math.max(0.75,pr));
   renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
