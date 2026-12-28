@@ -115,7 +115,7 @@ button:hover{background:#24406acc}button.on{background:#c8552e;border-color:#ffd
 @media(max-width:640px){#title{left:10px;right:10px;max-width:none}#title b{font-size:17px;white-space:nowrap}#modes{top:46px;right:10px;max-width:calc(100vw - 20px)}#modes button{font-size:13px;padding:6px 8px;min-height:36px}#title span{display:none}.row button{font-size:13px;padding:8px 2px;min-height:40px}#card{top:140px;max-height:32vh}}
 </style></head><body>
 <div id="scene"></div>
-<div id="poster"><img id="posterImg" src="assets/promo-poster.jpg" alt="">
+<div id="poster"><img id="posterImg" src="assets/promo-poster.jpg?v=20261228c" alt="">
 <div id="posterShade"></div>
 <div class="pt"><h1>來去淡水・滬尾四百年</h1><p>從滬尾古港、老街河岸，到夕陽河口與金色海岸</p></div>
 <button id="enterBtn">▶ 點一下進入</button>
@@ -159,14 +159,31 @@ button:hover{background:#24406acc}button.on{background:#c8552e;border-color:#ffd
 // 主程式延後啟動：封面先顯示，3D 引擎（assets/three.min.js）由下方
 // boot 以動態 script 背景載入，載好才 startMain() 建核心場景；
 // 宣傳影片點按才串流、真唱進場才抓，首屏不拖大檔。
+window.__autoReloadOnce=function(){
+try{var k='tamsui-auto-reload',last=+sessionStorage.getItem(k)||0;
+if(Date.now()-last<60000)return false;
+sessionStorage.setItem(k,String(Date.now()));}catch(e){
+if(/[?&]rr=/.test(location.search))return false;
+location.replace(location.pathname+'?rr='+Date.now()+location.hash);return true;}
+location.reload();return true;};
 function startMain(){
+if(window.__mainStarted)return;window.__mainStarted=true;
 var errBox=document.getElementById('err');
 var hintEl=document.getElementById('hint'),hintTimer=null;
 function setHint(t){if(!hintEl)return;hintEl.textContent=t;
 hintEl.style.opacity=document.body.classList.contains('hidden-ui')?'0':'1';
 clearTimeout(hintTimer);hintTimer=setTimeout(function(){hintEl.style.opacity='0';},4600);}
 setHint(hintEl.textContent);
-window.addEventListener('error',function(e){errBox.style.display='block';errBox.textContent='載入遇到問題：'+(e.message||'請重新整理');});
+errBox.title='點一下重新載入';errBox.onclick=function(){location.reload();};
+window.addEventListener('error',function(e){
+if(e.target&&e.target!==window)return; // 圖片/影片/音樂載入錯誤各自有備援，不跳紅框
+var msg=String(e.message||'');
+if(/ResizeObserver|Script error/i.test(msg))return; // 已知無害訊息
+console.error(e.error||msg);
+if(window.__entry&&window.__entry.entered){errBox.style.display='none';return;} // 已進場可操作，不打斷
+errBox.style.display='block';errBox.textContent='載入遇到問題，點這裡重新載入';
+clearTimeout(errBox._t);errBox._t=setTimeout(function(){errBox.style.display='none';},8000);});
+window.addEventListener('unhandledrejection',function(e){console.warn('unhandled',e.reason);});
 var weak=(navigator.hardwareConcurrency||4)<=4||/Android|iPhone/i.test(navigator.userAgent)&&Math.min(screen.width,screen.height)<430;
 var renderer,scene,camera,controls,clock;
 var sunLight,hemi,amb,skyMat,waterMat,sunSprite,moonSprite,mistMat;
@@ -4813,9 +4830,9 @@ var LYRICS_NEW=[{"t": "淡水河邊風輕輕吹，夕陽落在觀音山尾", "s"
 // 原歌逐字時間 Whisper 實測（前奏12.2秒、副歌46.7秒、第二副歌113.9秒、唱完144.1秒）
 var LYRICS_OLD=[{"t": "淡水河邊風輕輕吹，夕陽落在觀音山背", "s": [12.18, 12.9, 13.26, 13.7, 13.98, 14.3, 14.68, 15.08, 15.44, 16.14, 16.48, 16.82, 17.18, 17.46, 17.88, 18.22]}, {"t": "老街燈火一盞一盞，照著回家的路", "s": [20.36, 21.08, 21.42, 21.72, 22.08, 22.5, 22.96, 23.6, 23.96, 24.92, 25.3, 25.66, 26.02, 26.38]}, {"t": "紅毛城牆四百年，滬尾港邊船來船去", "s": [26.96, 28.14, 28.5, 28.82, 29.18, 29.48, 29.9, 30.48, 31.92, 32.3, 32.7, 33.04, 33.32, 33.76, 34.2]}, {"t": "阿給魚丸香氣裡，有我少年時的夢", "s": [34.72, 36.34, 36.6, 36.96, 37.3, 37.66, 38.12, 38.64, 39.06, 39.92, 41.16, 41.62, 42.24, 42.62]}, {"t": "來去淡水，看夕陽落海", "s": [46.74, 47.62, 47.9, 48.38, 48.98, 50.38, 50.76, 51.06, 51.44]}, {"t": "來去淡水，聽河水輕輕唱", "s": [52.36, 53.18, 53.56, 54.04, 55.86, 56.74, 57.1, 57.46, 57.82, 58.14]}, {"t": "情人橋邊牽你的手，漁人碼頭等月亮", "s": [60.08, 60.96, 61.32, 61.64, 62.42, 63.04, 63.31, 63.58, 64.3, 64.96, 65.26, 65.86, 66.32, 66.7, 67.34]}, {"t": "來去淡水，心就回到故鄉", "s": [69.9, 70.78, 71.16, 71.5, 71.92, 72.98, 73.36, 73.76, 74.14, 74.66]}, {"t": "輕軌列車過沙崙，海堤單車追著晚霞", "s": [80.18, 81.06, 81.52, 81.76, 82.08, 82.44, 82.88, 83.2, 83.94, 84.3, 84.58, 84.94, 85.32, 85.64, 85.98]}, {"t": "渡輪慢慢向八里，載滿一船的牽掛", "s": [88.06, 88.9, 89.14, 89.44, 89.74, 90.22, 90.7, 91.1, 92.38, 92.7, 93.12, 93.34, 93.76, 94.06]}, {"t": "重建街的戀愛巷，藏著多少青春話", "s": [94.7, 95.88, 96.22, 96.62, 96.96, 97.28, 97.66, 99.2, 99.78, 100.16, 100.39, 100.62, 101.14, 101.64]}, {"t": "四百年的故事啊，唱進每個人的心", "s": [103.2, 104.0, 104.38, 104.62, 104.86, 105.4, 105.76, 106.18, 106.88, 108.4, 108.96, 109.42, 109.88, 110.44]}, {"t": "來去淡水，看夕陽落海", "s": [113.94, 114.94, 115.34, 115.64, 117.82, 118.1, 118.48, 118.86, 119.2]}, {"t": "來去淡水，聽河水輕輕唱", "s": [120.24, 120.96, 121.34, 121.78, 124.24, 124.54, 124.86, 125.24, 125.56, 125.88]}, {"t": "情人橋邊牽你的手，漁人碼頭等月亮", "s": [126.78, 128.76, 129.04, 129.44, 130.68, 130.82, 131.09, 131.36, 132.06, 132.64, 132.96, 133.62, 134.08, 134.44, 135.1]}, {"t": "來去淡水，心就回到故鄉", "s": [137.6, 138.6, 138.96, 139.32, 140.54, 140.74, 141.16, 141.54, 141.96, 142.62]}];
 var SONGS=[
-{label:'真唱版',src:'assets/song-new.mp3',lyrics:LYRICS_NEW,end:175.6,
+{label:'真唱版',src:'assets/song-new.mp3?v=20261228c',lyrics:LYRICS_NEW,end:175.6,
 title:'🎤 來去淡水・真唱版',blobUrl:null,blobPromise:null},
-{label:'真唱版2',src:'assets/song.mp3',lyrics:LYRICS_OLD,end:144.6,
+{label:'真唱版2',src:'assets/song.mp3?v=20261228c',lyrics:LYRICS_OLD,end:144.6,
 title:'🎤 來去淡水・真唱版2',blobUrl:null,blobPromise:null}];
 var curSong=0;
 var songAudio=null,songPlaying=false,lyricTimer=null,lyricLineIdx=-2,entrySongDone=false;
@@ -4830,6 +4847,12 @@ return song.blobPromise;}
 // 真唱版2 開音樂選單時才備；封面/影片期間不下載音檔拖慢首屏
 function ensureSongAudio(){
 if(!songAudio){songAudio=new Audio();songAudio.preload='auto';songAudio.setAttribute('playsinline','');
+songAudio.addEventListener('error',function(){
+var cur=SONGS[curSong];
+if(songAudio.getAttribute('data-src')&&songAudio.getAttribute('data-src')!==cur.src){
+cur.blobUrl=null;cur.blobPromise=null;
+songAudio.src=cur.src;songAudio.setAttribute('data-src',cur.src);songAudio.load();
+if(songPlaying)songAudio.play().catch(function(){});}});
 songAudio.addEventListener('ended',function(){songPlaying=false;hideLyricCard();
 if(audioKind==='song')audioKind=null;
 document.getElementById('musicBtn').textContent='🎵 音樂';
@@ -5452,7 +5475,8 @@ window.__spotCheck=SPOTS.map(function(s){return{id:s.id,n:s.n,p:s.p,c:s.c};});}
 function resize(){var w=innerWidth,h=innerHeight;if(!w||!h)return;
 renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
 function animate(){requestAnimationFrame(animate);
-try{step();}catch(e){console.error(e);if(!animate._e){animate._e=1;errBox.style.display='block';errBox.textContent='畫面更新遇到問題，請重新整理。';}}}
+try{step();animate._bad=0;}catch(e){console.error(e);
+if(++animate._bad>120){animate._bad=0;window.__autoReloadOnce();}}}
 function step(){var dt=Math.min(clock.getDelta(),.2);elapsed+=dt;var t=elapsed;
 if(modeMix){modeMix.t+=dt/1.6;var k=Math.min(1,modeMix.t),e=k*k*(3-2*k);
 setModeVals(modeMix.from,modeMix.to,e);
@@ -5946,14 +5970,21 @@ if(/swiftshader|software|llvmpipe/i.test(rname)){weak=true;renderer.setPixelRati
 renderer.shadowMap.enabled=!weak;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.getElementById('scene').appendChild(renderer.domElement);
+var ctxLostTimer=null;
 renderer.domElement.addEventListener('webglcontextlost',function(e){e.preventDefault();
+clearTimeout(ctxLostTimer);
+ctxLostTimer=setTimeout(function(){ // 1.6 秒內沒自動恢復（手機切回/第二次開啟常見）→ 自動重載恢復
+if(!window.__autoReloadOnce()){
 var p=document.getElementById('poster');p.style.opacity=1;p.style.pointerEvents='auto';
 document.getElementById('enterBtn').style.display='none';
 document.getElementById('enterNote').style.display='none';
-document.getElementById('loadtxt').textContent='顯示中斷，正在恢復…點一下重新載入';
-p.onclick=function(){location.reload();};});
+document.getElementById('loadtxt').textContent='顯示中斷，點一下重新載入';
+p.onclick=function(){location.reload();};}},1600);});
 renderer.domElement.addEventListener('webglcontextrestored',function(){
-var p=document.getElementById('poster');p.style.opacity=0;p.style.pointerEvents='none';resize();});
+clearTimeout(ctxLostTimer);
+if(window.__entry&&window.__entry.entered){
+var p=document.getElementById('poster');p.style.opacity=0;p.style.pointerEvents='none';}
+resize();});
 scene=new THREE.Scene();scene.fog=new THREE.Fog(0xd89a7a,220,600);
 camera=new THREE.PerspectiveCamera(52,innerWidth/Math.max(1,innerHeight),.2,1400);
 var portrait=innerHeight>innerWidth;
@@ -6056,6 +6087,8 @@ document.getElementById('loadtxt').textContent='載入失敗，請重新整理';
 // → 進場。3D 引擎與核心場景在封面/影片期間背景載入建造；次要內容
 // 與真唱音樂進場後才載，不一次全部載入。=====
 (function(){
+window.addEventListener('pageshow',function(e){
+if(e.persisted)location.reload();});
 var entry=window.__entry={wantEnter:false,coreReady:false,entered:false,
 onCoreReady:null,promoPlayed:false,promoRemoved:false};
 var enterBtn=document.getElementById('enterBtn'),
@@ -6081,17 +6114,17 @@ clearTimeout(promoTimer);
 if(video){ // 徹底移除釋放記憶體：暫停、卸 src、load 清緩衝、移出 DOM
 try{video.pause();}catch(e){}
 video.removeAttribute('src');video.removeAttribute('poster');
-try{video.load();}catch(e){}
 if(video.parentNode)video.parentNode.removeChild(video);
 video=null;}
 entry.promoRemoved=true;
 promoWrap.classList.remove('show');
 entry.wantEnter=true;tryEnter();}
 function playPromo(){
+if(entry.promoPlayed||promoDone)return;
 entry.promoPlayed=true;
 video=document.createElement('video');
-video.src='assets/promo.mp4'; // 獨立串流檔，點按才開始下載
-video.poster='assets/promo-poster.jpg';
+video.src='assets/promo.mp4?v=20261228c'; // 獨立串流檔，點按才開始下載
+video.poster='assets/promo-poster.jpg?v=20261228c';
 video.playsInline=true;video.setAttribute('playsinline','');
 video.preload='auto';video.controls=false;
 video.addEventListener('ended',finishPromo);
@@ -6105,7 +6138,12 @@ promoTimer=setTimeout(finishPromo,16000); // 卡住保險：不困住使用者
 var pr=video.play(); // 使用者點按手勢內有聲播放
 if(pr&&pr.catch)pr.catch(function(){finishPromo();});}
 skipBtn.onclick=finishPromo;
+document.addEventListener('visibilitychange',function(){
+if(document.hidden||promoDone||!video)return;
+clearTimeout(promoTimer);promoTimer=setTimeout(finishPromo,16000);
+var pr=video.play();if(pr&&pr.catch)pr.catch(function(){finishPromo();});});
 enterBtn.onclick=function(){
+if(enterBtn.disabled||entry.wantEnter||entry.promoPlayed)return;
 enterBtn.disabled=true;
 if(sealLink){entry.wantEnter=true;tryEnter();}
 else playPromo();};
@@ -6115,11 +6153,14 @@ promoPlayed:entry.promoPlayed,promoRemoved:entry.promoRemoved,
 videoInDom:!!document.querySelector('#promoWrap video'),
 secondaryDone:!!window.__secondaryDone};};
 // 封面顯示後背景載 3D 引擎，載好啟動主程式建核心場景
+var engineTried=0;
 function loadEngine(){
+if(window.__mainStarted)return;
 var sc=document.createElement('script');
-sc.src='assets/three.min.js';
+sc.src='assets/three.min.js?v=20261228c'+(engineTried?'&r='+Date.now():'');
 sc.onload=function(){startMain();};
 sc.onerror=function(){
+if(++engineTried<2){setTimeout(loadEngine,600);return;} // 快取壞檔/網路抖動自動重試
 loadtxt.textContent='3D 引擎載入失敗，點一下重新載入';
 enterBtn.disabled=false;enterBtn.textContent='↻ 重新載入';
 enterBtn.onclick=function(){location.reload();};};
