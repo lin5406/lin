@@ -89,6 +89,15 @@ label{font-weight:700;font-size:14px}
 .wishGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}
 .wishGrid button{padding:8px 4px;font-size:13.5px;border-radius:10px;background:#fff3df;color:#5b2c0e;border:1.5px solid #e7b873;box-shadow:none}
 .wishGrid button.on{background:#f59e0b;color:#fff;border-color:#d97706}
+/* 封箴預覽置頂：所見即複製內容，打字/點選項即時更新 */
+.sealPreview{background:linear-gradient(160deg,#7f1d1d,#b45309 60%,#78350f);border:2px solid #fcd34d;border-radius:14px;color:#fff7e0;text-align:center;padding:16px 14px 13px;margin:2px 0 14px;box-shadow:0 8px 22px rgba(120,53,15,.35)}
+.sealPreviewTitle{font-family:"Noto Serif TC",serif;font-weight:800;font-size:19px;letter-spacing:.05em;margin-bottom:8px}
+.sealPreview p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+#sealPrevTo{font-size:15px;color:#fde68a;font-weight:700}
+#sealPrevWish{font-size:17.5px;font-weight:700;margin:5px 0;min-height:1.6em}
+#sealPrevFrom{font-size:15px;color:#fde68a}
+.sealPrevInvite{margin-top:9px;font-size:14px;font-weight:700;color:#fff}
+.sealPreview .dim{opacity:.65;font-weight:400}
 #toast{position:fixed;z-index:60;pointer-events:none;left:50%;top:16vh;transform:translateX(-50%);background:rgba(60,20,8,.94);border:1px solid #fcd34d;color:#fff7e0;border-radius:14px;padding:11px 18px;font-weight:700;display:none;text-align:center;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #err{position:fixed;inset:0;z-index:70;background:rgba(30,16,10,.94);display:none;place-items:center;text-align:center;padding:24px}
 .tl{border-left:3px solid #d97706;margin:12px 0 0 8px;padding-left:16px}.tl div{margin:0 0 13px;position:relative;line-height:1.55}
@@ -11583,7 +11592,7 @@ function runPact(b,ev,viaPointer){
  else if(a==="seal")showSeal();
  else if(a==="sealWishPreset"){var w=SEAL_WISHES[+arg];if(w){$("sealWish").value=w.text;
   document.querySelectorAll(".wishGrid button").forEach(function(x,j){
-   x.classList.toggle("on",j===+arg)});$("sealWish").focus()}}
+   x.classList.toggle("on",j===+arg)});updateSealPreview()}}
  else if(a==="copySeal")copySeal();
  else if(a==="downloadSeal")downloadSeal();
  else if(a==="answer")answerQuiz(+arg);
@@ -11772,10 +11781,23 @@ var SEAL_WISHES=[
  {label:"📚 學習進步",text:"文開書院書香遠，學習進步、金榜題名！"},
  {label:"💪 健康平安",text:"身體健康、平安喜樂，天天好精神！"},
  {label:"🏠 闔家幸福",text:"闔家幸福、笑口常開，福氣滿堂！"}];
+/* 封箴預覽即時更新：只用 textContent 賦值，使用者文字不拼 innerHTML */
+function updateSealPreview(){if(!$("sealPrevTo"))return;
+ var to=$("sealTo").value.trim(),wish=$("sealWish").value.trim(),from=$("sealFrom").value.trim();
+ $("sealPrevTo").textContent=to?"給 "+to+"：":"給（送給誰）：";
+ $("sealPrevTo").classList.toggle("dim",!to);
+ $("sealPrevWish").textContent=wish||"（祝福話會顯示在這裡）";
+ $("sealPrevWish").classList.toggle("dim",!wish);
+ $("sealPrevFrom").textContent=from?"—— "+from:"——（你的名字）";
+ $("sealPrevFrom").classList.toggle("dim",!from)}
 function showSeal(prefill){var p=prefill||{};
- /* 封箴文字只用 DOM value 賦值（不拼 innerHTML），並限制長度，避免連結注入；
-    祝福話 9 組鹿港主題預設點選填入，填入後仍可手動編輯 */
- openPanel("<h2>💌 封箴分享卡</h2><label>送給誰（必填）</label><input id='sealTo' maxlength='20' placeholder='例如：親愛的同學'>"+
+ /* 版面：最上方先顯示預覽內容，下面再接 9 組選項與輸入欄、複製按鈕；
+    封箴文字只用 DOM value 賦值（不拼 innerHTML），並限制長度，避免連結注入 */
+ openPanel("<h2>💌 封箴分享卡</h2>"+
+ "<div class='sealPreview' aria-live='polite'><div class='sealPreviewTitle'>🏮 鹿港小鎮封箴 🏮</div>"+
+ "<p id='sealPrevTo'></p><p id='sealPrevWish'></p><p id='sealPrevFrom'></p>"+
+ "<p class='sealPrevInvite'>👉 點開連結，一起來看鹿港小鎮！</p></div>"+
+ "<label>送給誰（必填）</label><input id='sealTo' maxlength='20' placeholder='例如：親愛的同學'>"+
  "<label>祝福話（必填）— 點一組填入，也可自己打</label>"+
  "<div class='wishGrid'>"+SEAL_WISHES.map(function(w,i){
   return "<button type='button' data-pact='sealWishPreset' data-arg='"+i+"'>"+w.label+"</button>"}).join("")+"</div>"+
@@ -11784,17 +11806,20 @@ function showSeal(prefill){var p=prefill||{};
  "<button type='button' class='wide gold' data-pact='copySeal'>📋 複製封箴連結</button>"+
  "<button type='button' class='wide' data-pact='downloadSeal'>⬇️ 下載封箴 PNG</button>"+
  "<textarea id='sealOut' rows='5' style='display:none'></textarea>"+
- "<p class='note'>複製後直接貼給朋友，點連結開啟即可看到祝福卡。</p>");
+ "<p class='note'>上面預覽就是複製的內容，複製後直接貼給朋友，點連結開啟即可看到祝福卡。</p>");
  $("sealTo").value=String(p.to||"").slice(0,20);
  $("sealWish").value=String(p.wish||"").slice(0,80);
- $("sealFrom").value=String(p.from||"").slice(0,20)}
+ $("sealFrom").value=String(p.from||"").slice(0,20);
+ ["sealTo","sealWish","sealFrom"].forEach(function(id){
+  $(id).addEventListener("input",updateSealPreview)});
+ updateSealPreview()}
 function sealVals(){var to=$("sealTo").value.trim(),wish=$("sealWish").value.trim(),from=$("sealFrom").value.trim();
  if(!to){toast("請填「送給誰」");return null}if(!wish){toast("請填祝福話");return null}if(!from){toast("請填你的名字");return null}
  return{to:to,wish:wish,from:from}}
 function copySeal(){var v=sealVals();if(!v)return;
  /* 複製完整可點連結（公布網址＋封箴參數），不是只有 #v=1 參數 */
  var link="https://lin5406.github.io/lin/song/Lukang/#v=1&to="+encodeURIComponent(v.to)+"&wish="+encodeURIComponent(v.wish)+"&from="+encodeURIComponent(v.from);
- var text="🏮 鹿港小鎮封箴 🏮\n給 "+v.to+"："+v.wish+"\n—— "+v.from+"\n"+link;
+ var text="🏮 鹿港小鎮封箴 🏮\n給 "+v.to+"："+v.wish+"\n—— "+v.from+"\n👉 點開連結，一起來看鹿港小鎮！\n"+link;
  var out=$("sealOut");out.style.display="block";out.value=text;out.focus();out.select();
  var ok=false;try{ok=document.execCommand("copy")}catch(e){}
  if(ok){toast("封箴已複製 📋");return}
