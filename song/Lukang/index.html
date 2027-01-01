@@ -186,27 +186,9 @@ body.bigfont #card.peek{max-height:58dvh}body.bigfont .zy span{font-size:17px}bo
 .catChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .catChips button{min-height:36px;padding:5px 12px;border-radius:999px;background:#fff3df;color:#5b2c0e;border:1.5px solid #e7b873;box-shadow:none;font-size:14px}
 .catChips button.on{background:#d97706;color:#fff;border-color:#b45309}
-/* 網站教學影片浮動視窗：預設影片 600x480，可拖曳標題列移動、拖右下角金色三角
-   自由調整大小、小/中/大尺寸鈕、⛶ 放大至全畫面（再按還原）、全螢幕播放 */
-#teachVideoWin{position:fixed;z-index:59;left:50%;top:50%;transform:translate(-50%,-50%);width:min(604px,calc(100vw - 12px));display:none;flex-direction:column;background:#1c1008;color:#ffe9c9;border:2px solid #fcd34d;border-radius:16px;overflow:hidden;box-shadow:0 22px 64px rgba(0,0,0,.65)}
-#teachVideoWin.max{left:6px!important;top:6px!important;transform:none!important;width:calc(100vw - 12px)!important;height:calc(100dvh - 12px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-#teachVideoWin .tvHead{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 16px;background:rgba(88,28,18,.97);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
-#teachVideoWin .tvHead:active{cursor:grabbing}
-#teachVideoWin.max .tvHead{cursor:default}
-#teachVideoWin .tvHead b{flex:1;font-family:"Noto Serif TC",serif;font-size:17px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#teachVideoMax,#teachVideoClose{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;font-size:19px;flex:none}
-#teachVideoStage{position:relative;flex:none;height:min(480px,calc(100dvh - 190px));min-height:140px;background:#000}
-#teachVideoWin.max #teachVideoStage{flex:1 1 auto;height:auto!important;min-height:0}
-#teachVideo{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#000}
-#teachVideoMsg{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:rgba(10,5,2,.55);color:#ffe9c9;font-size:16px;line-height:1.6}
-#teachVideoMsg.show{display:flex}
-#teachVideoMsg button{min-height:44px;padding:8px 22px;border-radius:999px;font-size:15px}
-#teachVideoWin .tvFoot{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 46px 8px 12px;font-size:12.5px;color:#fde68a;background:#2a180c;flex:none}
-#teachVideoWin .tvFoot button{min-height:34px;padding:4px 11px;border-radius:999px;font-size:12.5px;background:rgba(146,64,14,.95);box-shadow:none}
-#teachVideoSize{font-weight:800;color:#fff7e0;min-width:66px}
-#teachVideoWin .tvHint{flex:1 1 100%;color:#fcd9a0;line-height:1.45}
-#teachVideoGrip{position:absolute;right:0;bottom:0;width:42px;height:42px;z-index:3;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 48%,rgba(252,211,77,.95) 50%)}
-#teachVideoWin.max #teachVideoGrip{display:none}
+/* 網站教學影片：連結到 YouTube 播放，不內建影片檔 */
+.teachSec .row a.teachVideoLink{flex:1 1 100%;display:block;box-sizing:border-box;text-align:center;background:linear-gradient(180deg,#b45309,#92400e);color:#fff7e0;font-weight:800;font-size:16px;text-decoration:none;border-radius:12px;padding:14px 16px;min-height:48px;box-shadow:0 2px 10px rgba(0,0,0,.35);touch-action:manipulation;-webkit-tap-highlight-color:rgba(220,38,38,.25)}
+.teachSec .row a.teachVideoLink:active{transform:scale(.98)}
 details.thinkList{margin-top:8px}details.thinkList summary{font-weight:800;cursor:pointer;padding:8px 2px;color:#166534}
 /* 學習單列印：只印學習單本體 */
 #printSheet{display:none}
@@ -254,12 +236,6 @@ details.thinkList{margin-top:8px}details.thinkList summary{font-weight:800;curso
 <div id="shutterBar"><span>📷 拖曳構圖，好了按快門</span><button type="button" id="shutterBtn" data-pact="shutter">📸 快門</button><button type="button" data-pact="cancelShot">✕</button></div>
 <div id="flash"></div>
 <div class="panel" id="panel"></div><div id="toast"></div>
-<div id="teachVideoWin" role="dialog" aria-label="網站教學影片">
-<div class="tvHead" id="teachVideoHead"><b>🎬 網站教學影片</b><button type="button" id="teachVideoMax" data-pact="teachVideoMax" aria-label="放大視窗或還原大小" title="放大／還原">⛶</button><button type="button" id="teachVideoClose" data-pact="teachVideoClose" aria-label="關閉教學影片">✕</button></div>
-<div id="teachVideoStage"><video id="teachVideo" src="assets/teach-video.mp4" poster="assets/teach-poster.jpg" width="600" height="480" controls playsinline preload="metadata"></video><div id="teachVideoMsg"><span id="teachVideoMsgText">🎬 影片載入中，請稍候…</span><button type="button" class="gold" id="teachVideoRetry" data-pact="teachVideoRetry" style="display:none">🔄 重新載入影片</button></div></div>
-<div class="tvFoot"><span id="teachVideoSize">600×480</span><button type="button" data-pact="teachVideoSize" data-arg="480x360">小 480×360</button><button type="button" data-pact="teachVideoSize" data-arg="600x480">中 600×480</button><button type="button" data-pact="teachVideoSize" data-arg="800x600">大 800×600</button><button type="button" data-pact="teachVideoFull">⛶ 全螢幕</button><span class="tvHint">拖標題列移動・拖右下角金色三角調整大小・點標題列兩下放大／還原・✕ 關閉停播</span></div>
-<div id="teachVideoGrip" title="拖曳調整大小" aria-label="拖曳調整視窗大小"></div>
-</div>
 <div id="cover"><img src="assets/poster.jpg" alt="黃昏鹿港紅磚老街、紅燈籠與糕餅攤"><div class="shade"></div>
 <div class="box"><h1>鹿港小鎮</h1><p>一府二鹿・鹿港風光｜全3D教學導覽</p>
 <button id="enter">▶ 點一下進入</button><div id="loadmsg">場景準備中…</div></div></div>
@@ -11814,13 +11790,12 @@ document.addEventListener("pointerdown",function(e){
  if(x){e.preventDefault();e.stopPropagation();
   if(x.getAttribute("data-close")==="panel")userClosePanel();else userHideCard();return}
  var p=$("panel");
- if(isOpen(p)&&!p.contains(t)&&!(t.closest&&t.closest("#bar,#topbar,#restoreBtn,#cover,#skip,#flyPill,#minimap,#teachVideoWin")))
+ if(isOpen(p)&&!p.contains(t)&&!(t.closest&&t.closest("#bar,#topbar,#restoreBtn,#cover,#skip,#flyPill,#minimap")))
   userClosePanel()});
 /* Esc 關閉最上層面板/卡片，輸入框聚焦時也有效 */
 document.addEventListener("keydown",function(e){
  if(e.key!=="Escape"&&e.key!=="Esc")return;
- if(isOpen($("teachVideoWin"))){e.preventDefault();closeTeachVideo()}
- else if(isOpen($("songBackdrop"))){e.preventDefault();closeSongWin()}
+ if(isOpen($("songBackdrop"))){e.preventDefault();closeSongWin()}
  else if(isOpen($("panel"))){e.preventDefault();userClosePanel()}
  else if(isOpen($("card"))){e.preventDefault();userHideCard()}},true);
 /* 鍵盤開啟時把聚焦的輸入框捲進可見範圍，✕ 仍固定可點 */
@@ -11887,7 +11862,7 @@ var _downPos=null;document.addEventListener("pointerdown",function(e){_downPos={
 document.addEventListener("click",function(e){var c=$("card");
  if(!isOpen(c)||Date.now()-cardOpenedAt<400)return;
  if(_downPos&&Math.hypot(e.clientX-_downPos.x,e.clientY-_downPos.y)>9)return;
- if(c.contains(e.target)||(e.target.closest&&e.target.closest("#bar,#topbar,#restoreBtn,#panel,#cover,#skip,#minimap,#teachVideoWin")))return;
+ if(c.contains(e.target)||(e.target.closest&&e.target.closest("#bar,#topbar,#restoreBtn,#panel,#cover,#skip,#minimap")))return;
  userHideCard()});
 /* 面板/卡片內按鈕一律 data-pact + 事件委派（不用 inline onclick，預覽環境會擋）；
    click 與觸控 pointerup 都能觸發，600ms 內同鈕只算一次，捲動面板不誤觸 */
@@ -11937,19 +11912,12 @@ function runPact(b,ev,viaPointer){
   else{fwSound.muted=false;fwSetVol(fwSound.vol+(arg==="up"?0.2:-0.2));
    toast("🎆 煙火音量 "+Math.round(fwSound.vol*100)+"%")}
   showMusic()}
- else if(a==="pauseMusic"){closeSongWin();stopAmbient();pauseTeachVideo();
+ else if(a==="pauseMusic"){closeSongWin();stopAmbient();
   if(typeof fw!=="undefined")fw.mutedByOther=true;if(window.speechSynthesis)speechSynthesis.cancel();toast("⏸ 已暫停")}
  else if(a==="openCert")openCert();
  else if(a==="openSpots")showSpots();
  else if(a==="spotCat"){spotFilter.cat=arg;renderSpotList()}
  else if(a==="speakThink")speakThink(arg);
- else if(a==="teachVideo")openTeachVideo();
- else if(a==="teachVideoClose")closeTeachVideo();
- else if(a==="teachVideoMax")tvToggleMax();
- else if(a==="teachVideoSize"){var tvp=String(arg).split("x");
-  if(tvMax)tvToggleMax();tvSetSize(+tvp[0]||600,+tvp[1]||480,false)}
- else if(a==="teachVideoFull")tvFullscreen();
- else if(a==="teachVideoRetry")retryTeachVideo();
  else if(a==="teachToggle"){teacherMode=!teacherMode;
   var tb=$("tglTeacher");if(tb)tb.textContent=teacherMode?"✅ 教師模式：開":"⬜ 教師模式：關";
   toast(teacherMode?"👩‍🏫 教師模式開：問答顯示正解、想一想顯示引導提示":"教師模式關");refreshCardIfSpot()}
@@ -12222,7 +12190,7 @@ function stopAmbient(){if(ambient){try{ambient.src.stop()}catch(e){}
   try{ambient.lfo.stop()}catch(e){}
   try{ambient.src.disconnect();ambient.lfo.disconnect();ambient.gain.disconnect()}catch(e){}
   ambient=null}}
-function playAmbient(kind){pauseTeachVideo();if(allMuted){toast("🔇 全站靜音中，點右上 🔊 聲音 解除");return}closeSongWin();stopAmbient();if(window.speechSynthesis)speechSynthesis.cancel();
+function playAmbient(kind){if(allMuted){toast("🔇 全站靜音中，點右上 🔊 聲音 解除");return}closeSongWin();stopAmbient();if(window.speechSynthesis)speechSynthesis.cancel();
  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
  if(audioCtx.state==="suspended")audioCtx.resume();
  var len=audioCtx.sampleRate*3,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0),last=0;
@@ -12273,7 +12241,7 @@ function showSongFallback(key){var s=SONGS[key];currentSongKey=key;
  var a=$("songOpenLink");a.href=s.url;a.target=s.win;
  a.textContent="🎤 點此開啟"+s.title;
  $("songBackdrop").style.display="grid"}
-function openSongWin(key){if(allMuted){toast("🔇 全站靜音中，點右上 🔊 聲音 解除後再播放");return}if(!SONGS[key])key="song1";currentSongKey=key;pauseTeachVideo();
+function openSongWin(key){if(allMuted){toast("🔇 全站靜音中，點右上 🔊 聲音 解除後再播放");return}if(!SONGS[key])key="song1";currentSongKey=key;
  if(typeof fw!=="undefined"&&fw.active)fw.mutedByOther=true;
  stopAmbient();if(window.speechSynthesis)speechSynthesis.cancel();
  closePanel();$("card").style.display="none";$("songBackdrop").style.display="none";
@@ -12406,155 +12374,21 @@ var SPOT_THINK={
 var CAT_LABEL={temple:"⛩️ 廟宇古蹟",old:"🏮 老街巷弄",culture:"📚 文教藝術",coast:"🌅 海岸夕陽",eco:"🦀 生態"};
 function todayStr(){var d=new Date();return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日"}
 function scoreText(){return lastQuiz?("問答成績 "+lastQuiz.score+" / 5"+(quizBest>lastQuiz.score?"（最佳 "+quizBest+" / 5）":"")):"問答成績：尚未挑戰（點❓問答）"}
-/* 網站教學影片浮動視窗：預設 600x480 開啟，可拖曳標題列移動、拖右下角
-   自由調整大小、小/中/大尺寸鈕、⛶ 放大全畫面/還原、全螢幕；開啟自動播放
-   （使用者點按手勢內）、與音樂/朗讀/煙火音效互斥、✕/Esc 關閉停播 */
-var tvMax=false,tvPrev=null;
-function pauseTeachVideo(){var v=$("teachVideo");if(v&&!v.paused)v.pause()}
-function tvSyncLabel(){
- var s=$("teachVideoStage").getBoundingClientRect();
- $("teachVideoSize").textContent=Math.round(s.width)+"×"+Math.round(s.height);
- var mb=$("teachVideoMax");if(mb){mb.textContent=tvMax?"🗗":"⛶";
-  mb.title=tvMax?"還原大小":"放大至全畫面"}}
-/* 設定影片區大小（vw×vh，自動夾在畫面內）；center=true 置中，否則保持左上角並夾回畫面 */
-function tvSetSize(vw,vh,center){
- var w=$("teachVideoWin"),s=$("teachVideoStage");
- if(vw>innerWidth-16){vh=Math.round(vh*(innerWidth-16)/vw);vw=innerWidth-16}
- vw=Math.max(260,vw);
- w.style.width=(vw+4)+"px";
- var avail=innerHeight-$("teachVideoHead").offsetHeight-
-  w.querySelector(".tvFoot").offsetHeight-16;
- vh=Math.max(140,Math.min(vh,Math.max(140,avail)));
- s.style.height=vh+"px";
- if(center){w.style.left="50%";w.style.top="50%";
-  w.style.transform="translate(-50%,-50%)"}
- else{var r=w.getBoundingClientRect();
-  w.style.left=Math.max(4,Math.min(r.left,innerWidth-r.width-4))+"px";
-  w.style.top=Math.max(4,Math.min(r.top,innerHeight-r.height-4))+"px";
-  w.style.transform="none"}
- tvSyncLabel()}
-function tvToggleMax(){
- var w=$("teachVideoWin");
- if(!tvMax){
-  tvPrev={left:w.style.left,top:w.style.top,transform:w.style.transform,
-   width:w.style.width,stageH:$("teachVideoStage").style.height};
-  tvMax=true;w.classList.add("max");
-  toast("🎬 已放大至全畫面，再按 🗗 還原")}
- else{tvMax=false;w.classList.remove("max");
-  if(tvPrev){w.style.left=tvPrev.left;w.style.top=tvPrev.top;
-   w.style.transform=tvPrev.transform;w.style.width=tvPrev.width;
-   $("teachVideoStage").style.height=tvPrev.stageH}}
- tvSyncLabel()}
-function tvFullscreen(){
- var v=$("teachVideo");
- try{
-  if(v.requestFullscreen){var p=v.requestFullscreen();
-   if(p&&p.catch)p.catch(function(){toast("🎬 此裝置無法全螢幕，請用 ⛶ 放大視窗")})}
-  else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
-  else toast("🎬 此裝置無法全螢幕，請用 ⛶ 放大視窗");
- }catch(err){toast("🎬 此裝置無法全螢幕，請用 ⛶ 放大視窗")}}
-/* 影片為外部檔案 assets/teach-video.mp4（相對路徑，不內嵌 base64）；
-   載入中/失敗時在畫面上顯示訊息與重試鈕，不留黑畫面 0:00 */
-function tvShowMsg(text,retry){
- var m=$("teachVideoMsg");if(!m)return;
- $("teachVideoMsgText").textContent=text;
- $("teachVideoRetry").style.display=retry?"":"none";
- m.classList.add("show")}
-function tvHideMsg(){var m=$("teachVideoMsg");if(m)m.classList.remove("show")}
-function tvPlay(){
- var v=$("teachVideo");
- if(v.readyState<2)tvShowMsg("🎬 影片載入中，請稍候…",false);
- var pr=v.play();
- if(pr&&pr.catch)pr.catch(function(){
-  if(v.readyState>=2){tvHideMsg();toast("🎬 點影片上的 ▶ 開始播放")}
-  else tvShowMsg("🎬 影片還在載入，稍候點影片上的 ▶ 播放；若一直沒畫面，請按重新載入。",true)});
- /* 12 秒仍無畫面（readyState<2）→ 顯示重試，不讓使用者對著黑畫面等 */
- setTimeout(function(){
-  if($("teachVideoWin").style.display==="flex"&&v.readyState<2&&!v.ended)
-   tvShowMsg("🎬 影片載入較久，請檢查網路後按重新載入。",true)},12000)}
-function retryTeachVideo(){
- var v=$("teachVideo");
- tvShowMsg("🎬 影片重新載入中，請稍候…",false);
- try{v.load()}catch(err){}
- tvPlay()}
-(function(){var v=$("teachVideo");if(!v)return;
- v.addEventListener("playing",tvHideMsg);
- v.addEventListener("canplay",function(){if(!v.paused)tvHideMsg()});
- v.addEventListener("waiting",function(){
-  if($("teachVideoWin").style.display==="flex"&&v.readyState<3)
-   tvShowMsg("🎬 影片載入中，請稍候…",false)});
- v.addEventListener("error",function(){
-  if($("teachVideoWin").style.display==="flex")
-   tvShowMsg("🎬 影片檔案載入失敗（assets/teach-video.mp4），請確認網路後重新載入。",true)},true)})();
-function openTeachVideo(){
- closeSongWin();stopAmbient();if(window.speechSynthesis)speechSynthesis.cancel();
+/* 網站教學影片：連結到 YouTube（https://youtu.be/8ZzHndaWEzg），不內建影片檔；
+   點連結開新分頁／YouTube App 播放，同時停本站音樂與朗讀，避免兩邊同時出聲 */
+document.addEventListener("click",function(e){
+ var a=e.target&&e.target.closest?e.target.closest(".teachVideoLink"):null;
+ if(!a)return;
+ closeSongWin();stopAmbient();
+ if(window.speechSynthesis)speechSynthesis.cancel();
  if(typeof fw!=="undefined"&&fw.active)fw.mutedByOther=true;
- var w=$("teachVideoWin"),v=$("teachVideo");
- tvMax=false;tvPrev=null;w.classList.remove("max");
- w.style.display="flex";
- tvSetSize(600,480,true);
- if(v.ended)v.currentTime=0;
- v.muted=!!allMuted;
- /* 之前載入失敗或尚未載入：重新從外部檔案載入再播放 */
- if(v.error||v.readyState===0){try{v.load()}catch(err){}}
- tvPlay();
- toast(allMuted?"🎬 教學影片播放中（全站靜音，影片無聲）":"🎬 網站教學影片播放中，可拖右下角調整大小")}
-function closeTeachVideo(){pauseTeachVideo();tvHideMsg();$("teachVideoWin").style.display="none"}
-(function(){var head=$("teachVideoHead"),win=$("teachVideoWin"),
- grip=$("teachVideoGrip"),stage=$("teachVideoStage"),drag=null,rsz=null;
- function freezePos(){var r=win.getBoundingClientRect();
-  win.style.left=r.left+"px";win.style.top=r.top+"px";
-  win.style.transform="none";return r}
- head.addEventListener("pointerdown",function(e){
-  if(tvMax||e.target.closest("#teachVideoClose,#teachVideoMax"))return;
-  var r=freezePos();
-  drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
-  try{head.setPointerCapture(e.pointerId)}catch(err){}
-  e.preventDefault()});
- head.addEventListener("pointermove",function(e){
-  if(!drag)return;
-  var w=win.offsetWidth;
-  var x=Math.min(Math.max(4,e.clientX-drag.dx),Math.max(4,innerWidth-w-4));
-  var y=Math.min(Math.max(4,e.clientY-drag.dy),Math.max(4,innerHeight-64));
-  win.style.left=x+"px";win.style.top=y+"px"});
- function endDrag(){drag=null}
- head.addEventListener("pointerup",endDrag);
- head.addEventListener("pointercancel",endDrag);
- head.addEventListener("dblclick",function(e){
-  if(e.target.closest("#teachVideoClose,#teachVideoMax"))return;
-  tvToggleMax()});
- /* 右下角拖曳自由調整大小（滑鼠與觸控皆可） */
- grip.addEventListener("pointerdown",function(e){
-  if(tvMax)return;
-  var r=freezePos(),s=stage.getBoundingClientRect();
-  rsz={x:e.clientX,y:e.clientY,left:r.left,top:r.top,w:s.width,h:s.height};
-  try{grip.setPointerCapture(e.pointerId)}catch(err){}
-  e.preventDefault();e.stopPropagation()});
- grip.addEventListener("pointermove",function(e){
-  if(!rsz)return;
-  var headH=head.offsetHeight,
-   footH=win.querySelector(".tvFoot").offsetHeight;
-  var maxW=Math.max(200,innerWidth-rsz.left-8),
-   maxH=Math.max(140,innerHeight-rsz.top-headH-footH-8);
-  var vw=Math.max(260,Math.min(rsz.w+(e.clientX-rsz.x),maxW));
-  var vh=Math.max(140,Math.min(rsz.h+(e.clientY-rsz.y),maxH));
-  win.style.width=(vw+4)+"px";stage.style.height=vh+"px";
-  tvSyncLabel()});
- function endRsz(){rsz=null}
- grip.addEventListener("pointerup",endRsz);
- grip.addEventListener("pointercancel",endRsz);
- /* 畫面旋轉/縮放後，把視窗夾回畫面內 */
- addEventListener("resize",function(){
-  if(win.style.display!=="flex")return;
-  if(tvMax){tvSyncLabel();return}
-  var s=stage.getBoundingClientRect();
-  tvSetSize(s.width,s.height,false)})})();
+ toast("🎬 已開啟 YouTube 教學影片")});
 function showTeach(){
  var thinkRows=SPOTS.map(function(s){var t=SPOT_THINK[s.id];if(!t)return "";
   return '<button type="button" class="wide" data-pact="spot" data-arg="'+s.id+'">'+s.icon+" "+s.name+"<br><small>🤔 "+t.q+"</small></button>"}).join("");
  openPanel("<h2>🎒 教學閉環</h2><p class='note'>網站教學影片、教師模式、學習單、證書成績、注音大字朗讀、景點想一想、小地圖搜尋分類，一次到位。</p>"+
- "<div class='teachSec'><h3>🎬 網站教學影片</h3><p class='note'>約1分30秒，帶你認識這個網站怎麼玩、怎麼教。點播放後以 600×480 浮動視窗播出，可拖曳移動、拖右下角調整大小，也可放大至全畫面或全螢幕；播放時其他音樂與朗讀會自動停止。</p>"+
- "<div class='row'><button type='button' class='gold' data-pact='teachVideo'>▶ 播放網站教學影片</button></div></div>"+
+ "<div class='teachSec'><h3>🎬 網站教學影片</h3><p class='note'>約1分30秒，帶你認識這個網站怎麼玩、怎麼教。點下面按鈕會開啟 YouTube 教學影片（新分頁播放）；本站音樂與朗讀會自動停止，看完切回這個分頁繼續逛小鎮。</p>"+
+ "<div class='row'><a class='teachVideoLink' href='https://youtu.be/8ZzHndaWEzg' target='_blank' rel='noopener'>▶ 在 YouTube 播放網站教學影片</a></div></div>"+
  "<div class='teachSec'><h3>👩‍🏫 教師模式</h3><p class='note'>開啟後：問答題顯示正解提示、景點想一想顯示引導提示，方便課堂討論。</p>"+
  "<div class='row'><button type='button' id='tglTeacher' class='gold' data-pact='teachToggle'>"+(teacherMode?"✅ 教師模式：開":"⬜ 教師模式：關")+"</button></div></div>"+
  "<div class='teachSec'><h3>📝 學習單列印</h3><p class='note'>含集章走訪紀錄、想一想寫作、小學堂5題。教師答案版附正解與解析。點預覽看整張學習單，下載 PNG 即可列印；在瀏覽器開啟時也可用瀏覽器列印，只印學習單本體。</p>"+
@@ -12585,7 +12419,7 @@ function refreshCardIfSpot(){if(currentSpot&&spotById[currentSpot.id]&&isOpen($(
 function syncPauseBtns(paused){
  document.querySelectorAll('[data-pact="speakPause"]').forEach(function(b){
   b.textContent=b.textContent.length<=2?(paused?"▶":"⏸"):(paused?"▶ 繼續朗讀":"⏸ 暫停朗讀")})}
-function speakText(text,label){if(allMuted){toast("🔇 全站靜音中，點右上 🔊 聲音 解除後再朗讀");return}closeSongWin();stopAmbient();pauseTeachVideo();syncPauseBtns(false);
+function speakText(text,label){if(allMuted){toast("🔇 全站靜音中，點右上 🔊 聲音 解除後再朗讀");return}closeSongWin();stopAmbient();syncPauseBtns(false);
  if(typeof fw!=="undefined"&&fw.active)fw.mutedByOther=true;
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
   toast("🔇 此裝置/預覽環境不支援朗讀，請看卡片文字");return}
@@ -12862,7 +12696,7 @@ function toggleMute(fromPanel){allMuted=!allMuted;
  document.querySelectorAll('[data-pact="muteAll"]').forEach(function(x){
   x.innerHTML=allMuted?"<b>🔊 解除全站靜音</b><small>恢復音樂、朗讀與音效</small>":
    "<b>🔇 全站靜音</b><small>音樂、朗讀、煙火與小遊戲音效一次全停（右上也有開關）</small>"});
- if(allMuted){closeSongWin();stopAmbient();pauseTeachVideo();
+ if(allMuted){closeSongWin();stopAmbient();
   if(window.speechSynthesis)speechSynthesis.cancel();
   toast("🔇 全站靜音：音樂、朗讀、音效全停")}
  else{popSound(880,0.16);toast("🔊 聲音開啟")}
