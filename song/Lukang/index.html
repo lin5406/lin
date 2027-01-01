@@ -189,6 +189,38 @@ body.bigfont #card.peek{max-height:58dvh}body.bigfont .zy span{font-size:17px}bo
 /* 網站教學影片：連結到 YouTube 播放，不內建影片檔 */
 .teachSec .row a.teachVideoLink{flex:1 1 100%;display:block;box-sizing:border-box;text-align:center;background:linear-gradient(180deg,#b45309,#92400e);color:#fff7e0;font-weight:800;font-size:16px;text-decoration:none;border-radius:12px;padding:14px 16px;min-height:48px;box-shadow:0 2px 10px rgba(0,0,0,.35);touch-action:manipulation;-webkit-tap-highlight-color:rgba(220,38,38,.25)}
 .teachSec .row a.teachVideoLink:active{transform:scale(.98)}
+/* 進入先開教學影片浮窗：YouTube 嵌入預設720p，可拖移/調整大小/放大/全螢幕/關閉跳過；
+   背後封面與場景分段載入（核心先行），進度顯示在浮窗下方 */
+#evBackdrop{position:fixed;inset:0;z-index:55;background:rgba(20,8,4,.48);display:grid;place-items:center;
+ padding:max(10px,env(safe-area-inset-top,0px)) 10px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px)}
+#evWin{position:relative;display:flex;flex-direction:column;width:min(680px,94vw);max-width:100%;max-height:100%;
+ background:#2a1508;border:2px solid #fcd34d;border-radius:16px;overflow:hidden;box-shadow:0 22px 64px rgba(0,0,0,.65)}
+#evWin.max{width:100%!important;height:100%}
+#evWin:fullscreen{width:100%;height:100%;border:0;border-radius:0;background:#000}
+#evHead{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 16px;background:linear-gradient(180deg,#7f1d1d,#581c12);
+ color:#ffe9c9;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+#evHead b{flex:1;font-family:"Noto Serif TC",serif;font-size:18px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#evSize{font-size:12.5px;color:#fcd34d;font-weight:700;white-space:nowrap}
+#evHead button{width:44px;height:44px;border-radius:50%;padding:0;font-size:18px;flex:none;background:rgba(0,0,0,.28)}
+#evVideo{position:relative;background:#000;aspect-ratio:16/9;flex:none}
+#evWin.max #evVideo,#evWin:fullscreen #evVideo{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+#evFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#evFoot{padding:9px 12px 11px;background:#2a1508;color:#ffe9c9}
+#evProg{font-size:14px;font-weight:700;color:#fde68a;line-height:1.45;margin-bottom:8px}
+.evRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.evRow+.evRow{margin-top:8px}
+#evSound{flex:1 1 150px;font-size:16px;padding:12px 10px;border-radius:12px}
+#evSkip{flex:1 1 170px;font-size:16px;padding:12px 10px;border-radius:12px;color:#fff;
+ background:linear-gradient(180deg,#dc2626,#991b1b);border:2px solid #fcd34d}
+.evSizes span{font-size:13px;font-weight:700;color:#e7c9a9}
+.evSizes button{min-height:38px;padding:6px 12px;font-size:13.5px;border-radius:999px;background:#92400e;color:#fff7e0}
+.evSizes a{color:#fcd34d;font-weight:700;font-size:13.5px;padding:8px 2px;margin-left:auto}
+.evHint{margin-top:7px;padding-right:28px;font-size:12.5px;line-height:1.5;color:#e7c9a9}
+#evHandle{position:absolute;right:0;bottom:0;width:34px;height:34px;z-index:3;cursor:nwse-resize;touch-action:none;
+ background:linear-gradient(135deg,transparent 52%,#fcd34d 53%,#d97706 100%);border-bottom-right-radius:14px}
+@media(max-width:560px){#evHead b{font-size:16px}#evSize{display:none}
+ #evSound,#evSkip{font-size:15px;padding:11px 8px}.evHint{font-size:12px}}
+@media(max-height:560px){.evHint{display:none}#evProg{margin-bottom:6px}}
 details.thinkList{margin-top:8px}details.thinkList summary{font-weight:800;cursor:pointer;padding:8px 2px;color:#166534}
 /* 學習單列印：只印學習單本體 */
 #printSheet{display:none}
@@ -239,6 +271,115 @@ details.thinkList{margin-top:8px}details.thinkList summary{font-weight:800;curso
 <div id="cover"><img src="assets/poster.jpg" alt="黃昏鹿港紅磚老街、紅燈籠與糕餅攤"><div class="shade"></div>
 <div class="box"><h1>鹿港小鎮</h1><p>一府二鹿・鹿港風光｜全3D教學導覽</p>
 <button id="enter">▶ 點一下進入</button><div id="loadmsg">場景準備中…</div></div></div>
+<div id="evBackdrop"><div id="evWin" role="dialog" aria-modal="true" aria-label="網站教學影片">
+<div id="evHead"><b>🎬 網站教學影片</b><span id="evSize"></span><button type="button" id="evMax" aria-label="放大或還原浮窗">⛶</button><button type="button" id="evClose" aria-label="關閉影片並進入鹿港小鎮">✕</button></div>
+<div id="evVideo"><iframe id="evFrame" title="鹿港小鎮網站教學影片" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div id="evFoot">
+<div id="evProg">🏗️ 鹿港小鎮背後載入中…核心場景先行，可先看影片</div>
+<div class="evRow"><button type="button" id="evSound" class="gold">🔊 開聲音</button><button type="button" id="evSkip">⏭ 跳過，直接進入</button></div>
+<div class="evRow evSizes"><span>大小</span><button type="button" data-evw="480">小 480</button><button type="button" data-evw="680">中 680</button><button type="button" data-evw="880">大 880</button><button type="button" id="evFull">⛶ 全螢幕</button><a href="https://youtu.be/8ZzHndaWEzg" target="_blank" rel="noopener">影片開不了？YouTube 開啟 ↗</a></div>
+<div class="evHint">畫質預設720p（播放器 ⚙ 可調）・拖標題列移動・拖右下角金三角調大小・點標題列兩下放大／還原</div>
+</div><div id="evHandle" aria-hidden="true"></div>
+</div></div>
+<script>
+/* 進入先開教學影片浮窗（主程式/three 載入前就可看、可關閉跳過）：
+   YouTube 嵌入 https://youtu.be/8ZzHndaWEzg，預設要求720p；
+   瀏覽器擋自動有聲播放，故靜音自動播＋一鍵開聲音（20秒內開聲自動從頭播）。
+   背後場景由主程式分段載入（核心先行、次要區放慢不搶影片）；
+   關閉/跳過/播完即進場，核心未就緒則載入完成自動進入。
+   封箴連結訪客不開浮窗，直接看祝福卡。 */
+(function(){
+ var bd=document.getElementById("evBackdrop"),win=document.getElementById("evWin"),
+  frame=document.getElementById("evFrame"),head=document.getElementById("evHead"),
+  soundBtn=document.getElementById("evSound"),sizeEl=document.getElementById("evSize");
+ var seal=/v=1&to=/.test(location.hash);
+ window.__ev={state:seal?"disabled":"open",reason:null,onClose:null,coreReady:false};
+ if(seal){bd.style.display="none";return}
+ frame.src="https://www.youtube.com/embed/8ZzHndaWEzg?autoplay=1&mute=1&playsinline=1&rel=0&vq=hd720&enablejsapi=1";
+ var lastTime=0,soundOn=false,dx=0,dy=0;
+ function cmd(func,args){try{frame.contentWindow.postMessage(
+  JSON.stringify({event:"command",func:func,args:args||[]}),"https://www.youtube.com")}catch(e){}}
+ frame.addEventListener("load",function(){
+  try{frame.contentWindow.postMessage(JSON.stringify(
+   {event:"listening",id:"evFrame",channel:"widget"}),"https://www.youtube.com")}catch(e){}
+  cmd("setPlaybackQuality",["hd720"])});
+ window.addEventListener("message",function(e){
+  if(e.origin!=="https://www.youtube.com"&&e.origin!=="https://www.youtube-nocookie.com")return;
+  var d;try{d=typeof e.data==="string"?JSON.parse(e.data):e.data}catch(err){return}
+  if(!d)return;
+  if(d.event==="onReady")cmd("setPlaybackQuality",["hd720"]);
+  var info=d.info;if(!info)return;
+  if(typeof info.currentTime==="number")lastTime=info.currentTime;
+  if(info.muted===false&&!soundOn){soundOn=true;soundBtn.textContent="🔊 聲音已開 ✓"}
+  if(info.playerState===0&&window.__ev.state==="open")closeEv("ended")});
+ function closeEv(reason){
+  if(window.__ev.state!=="open")return;
+  window.__ev.state="closed";window.__ev.reason=reason;
+  try{frame.removeAttribute("src")}catch(e){}
+  bd.style.display="none";
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
+  if(window.__ev.onClose)window.__ev.onClose(reason)}
+ window.__evClose=closeEv;
+ document.getElementById("evClose").onclick=function(){closeEv("skip")};
+ document.getElementById("evSkip").onclick=function(){closeEv("skip")};
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&window.__ev.state==="open")closeEv("skip")});
+ soundBtn.onclick=function(){
+  if(lastTime>2&&lastTime<25)cmd("seekTo",[0,true]);
+  cmd("unMute");cmd("setVolume",[100]);cmd("playVideo");
+  soundOn=true;soundBtn.textContent="🔊 聲音已開 ✓"};
+ function updateSize(){var v=document.getElementById("evVideo");
+  sizeEl.textContent=Math.round(win.clientWidth)+"×"+Math.round(v.clientHeight)}
+ function clampW(w){
+  var maxW=Math.min(1100,window.innerWidth-16,(window.innerHeight-190)*16/9);
+  return Math.max(300,Math.min(w,Math.max(300,maxW)))}
+ function setW(w){win.classList.remove("max");win.style.width=clampW(w)+"px";updateSize()}
+ document.querySelectorAll("[data-evw]").forEach(function(b){
+  b.onclick=function(){setW(+b.getAttribute("data-evw"))}});
+ function toggleMax(){win.classList.toggle("max");dx=0;dy=0;win.style.transform="";
+  setTimeout(updateSize,60)}
+ document.getElementById("evMax").onclick=toggleMax;
+ document.getElementById("evFull").onclick=function(){
+  if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}return}
+  if(win.requestFullscreen){
+   var p;try{p=win.requestFullscreen()}catch(e){toggleMax();return}
+   if(p&&p.catch)p.catch(function(){toggleMax()});
+   setTimeout(updateSize,120)}
+  else toggleMax()};
+ head.addEventListener("dblclick",function(e){
+  if(e.target.closest&&e.target.closest("button"))return;toggleMax()});
+ /* 拖標題列移動（按鈕除外，放大/全螢幕時不拖） */
+ head.addEventListener("pointerdown",function(e){
+  if(e.target.closest&&e.target.closest("button"))return;
+  if(win.classList.contains("max")||document.fullscreenElement)return;
+  var sx=e.clientX,sy=e.clientY,ox=dx,oy=dy;
+  try{head.setPointerCapture(e.pointerId)}catch(err){}
+  function mv(ev){
+   dx=Math.max(-(window.innerWidth/2-70),Math.min(window.innerWidth/2-70,ox+ev.clientX-sx));
+   dy=Math.max(-(window.innerHeight/2-50),Math.min(window.innerHeight/2-50,oy+ev.clientY-sy));
+   win.style.transform="translate("+dx+"px,"+dy+"px)"}
+  function up(){head.removeEventListener("pointermove",mv);
+   head.removeEventListener("pointerup",up);head.removeEventListener("pointercancel",up)}
+  head.addEventListener("pointermove",mv);
+  head.addEventListener("pointerup",up);head.addEventListener("pointercancel",up)});
+ /* 拖右下角金色三角調整大小 */
+ var handle=document.getElementById("evHandle");
+ handle.addEventListener("pointerdown",function(e){
+  if(win.classList.contains("max")||document.fullscreenElement)return;
+  e.preventDefault();
+  var sx=e.clientX,sw=win.clientWidth;
+  try{handle.setPointerCapture(e.pointerId)}catch(err){}
+  function mv(ev){setW(sw+(ev.clientX-sx)*1.4)}
+  function up(){handle.removeEventListener("pointermove",mv);
+   handle.removeEventListener("pointerup",up);handle.removeEventListener("pointercancel",up)}
+  handle.addEventListener("pointermove",mv);
+  handle.addEventListener("pointerup",up);handle.addEventListener("pointercancel",up)});
+ window.addEventListener("resize",function(){
+  if(win.style.width&&!win.classList.contains("max"))setW(win.clientWidth);
+  updateSize()});
+ updateSize();setTimeout(updateSize,120);
+})();
+</script>
 <div id="err"><div><h2>畫面需要重新整理</h2><p>裝置暫時無法建立3D畫面，請點下面重新載入。</p><button type="button" class="gold" data-pact="reload">🔄 重新載入</button></div></div>
 <script src="assets/three.min.js"></script>
 <script>
@@ -404,8 +545,14 @@ function runBuildSlice(task){
  PERF.slices.push({name:task.name,ms:Math.round(ms)});
  if(renderer)renderer.shadowMap.needsUpdate=true;
  if(!entered&&!buildAllDone){var pct=Math.round(buildDoneN/Math.max(1,buildTotal)*100);
-  $("loadmsg").textContent="核心場景就緒，可先進入；其餘景點載入中 "+pct+"%"}
+  $("loadmsg").textContent="核心場景就緒，可先進入；其餘景點載入中 "+pct+"%";
+  var ep=$("evProg");
+  if(ep&&window.__ev&&window.__ev.state==="open")
+   ep.textContent="🏗️ 背後載入中：核心場景就緒，其餘景點 "+pct+"%（可先看影片，隨時可跳過進入）"}
  if(buildDoneN>=buildTotal&&!buildAllDone){buildAllDone=true;PERF.buildDone=true;
+  var ep2=$("evProg");
+  if(ep2&&window.__ev&&window.__ev.state==="open")
+   ep2.textContent="✅ 鹿港小鎮全部載入完成，關閉影片即可開始逛";
   PERF.totalMs=Math.round(performance.now()-PERF.t0);
   try{fixTreeCollisions()}catch(e){}
   try{scanBuildingsGeometric()}catch(e){}
@@ -416,8 +563,9 @@ function runBuildSlice(task){
   if(!entered)$("loadmsg").textContent="場景就緒，點一下進入鹿港老街"}}
 function pumpBuildQueue(){
  if(buildRunning||!buildQueue.length)return;buildRunning=true;
- var budget=entered?8:26; /* 封面期間積極建、進場後讓出畫面 */
  function step(deadline){
+  /* 教學影片浮窗開著時次要區放慢分段載入，不搶影片流暢；關閉進場後照常補齊 */
+  var budget=entered?8:((window.__ev&&window.__ev.state==="open")?10:26);
   var start=performance.now();
   while(buildQueue.length){
    var left=deadline?deadline.timeRemaining():budget-(performance.now()-start);
@@ -427,9 +575,11 @@ function pumpBuildQueue(){
   if(buildQueue.length)schedule();
   else buildRunning=false}
  function schedule(){
-  /* 時間分片排程：封面期間每片約26ms、進場後8ms，片間讓出主執行緒
-     畫面不卡；不用純 requestIdleCallback（弱機忙碌時會被餓死拖慢） */
-  setTimeout(function(){step(null)},entered?20:4)}
+  /* 時間分片排程：封面期間每片約26ms、影片浮窗期間10ms/28ms間隔、
+     進場後8ms，片間讓出主執行緒畫面不卡；不用純 requestIdleCallback
+     （弱機忙碌時會被餓死拖慢） */
+  setTimeout(function(){step(null)},
+   entered?20:((window.__ev&&window.__ev.state==="open")?28:4))}
  schedule()}
 function flushBuild(tag){
  /* 飛覽/點景點前同步補建對應分片（生態/美食/海岸等），不飛空地 */
@@ -12303,18 +12453,12 @@ function stopIntro(done,keepCam){if(!introOn)return;introOn=false;fly=null;
  if(done)toast("🏮 歡迎來到鹿港小鎮！點景點標記開始探索");
  else if(!keepCam)flyTo(-8,5,4,0.82,1.26,98,1.8)}
 $("skip").onclick=function(){stopIntro(false)};
-/* 啟動：封面先出、核心先建可進場、次要區 idle 分片背景建 */
-function init(){try{buildScene();bindControls();animate();
-  $("loadmsg").textContent=buildAllDone?
-   "場景就緒，點一下進入鹿港老街":
-   "核心場景就緒，可先進入；其餘景點載入中…";
- }catch(err){try{weak=true;deviceTier=0;buildQueue=[];buildTotal=0;buildDoneN=0;
-   buildAllDone=false;buildRunning=false;
-   buildScene();bindControls();animate();$("loadmsg").textContent="已用省電模式載入，點一下進入"}
-  catch(e2){$("err").style.display="grid"}}}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,30)});
-else setTimeout(init,30);
-$("enter").onclick=function(){if(entered)return;entered=true;setUiHidden(false);$("cover").dataset.done="1";
+/* 啟動：教學影片浮窗先開可先看，背後核心先建可進場、次要區分片背景建；
+   浮窗開著時讓影片先起播約0.7秒再建核心，關閉/跳過/播完即進場補齊 */
+var pendingEnter=false,coreReady=false;
+function enterSite(){if(entered)return;entered=true;
+ if(window.__evClose)window.__evClose("enter");
+ setUiHidden(false);$("cover").dataset.done="1";
  $("cover").style.display="none";resize();
  /* 釋放封面圖解碼記憶體（進場後不再需要） */
  var coverImg=document.querySelector("#cover img");
@@ -12322,7 +12466,36 @@ $("enter").onclick=function(){if(entered)return;entered=true;setUiHidden(false);
  var h=location.hash.match(/v=1&to=([^&]*)&wish=([^&]*)&from=([^&]*)/);
  if(h){try{showSeal({to:decodeURIComponent(h[1]),wish:decodeURIComponent(h[2]),from:decodeURIComponent(h[3])});
   toast("💌 你收到一張封箴祝福卡")}catch(e){}}
- else startIntro()};
+ else startIntro()}
+if(window.__ev)window.__ev.onClose=function(reason){
+ if(entered)return;
+ if(coreReady)enterSite();
+ else{pendingEnter=true;
+  $("loadmsg").textContent="影片已跳過，場景載入完成自動進入…"}
+ pumpBuildQueue()};
+function init(){try{buildScene();bindControls();animate();
+  coreReady=true;if(window.__ev)window.__ev.coreReady=true;
+  $("loadmsg").textContent=buildAllDone?
+   "場景就緒，點一下進入鹿港老街":
+   "核心場景就緒，可先進入；其餘景點載入中…";
+  var ep=$("evProg");
+  if(ep&&window.__ev&&window.__ev.state==="open"&&!buildAllDone)
+   ep.textContent="🏗️ 背後載入中：核心場景就緒，其餘景點載入中…（可先看影片，隨時可跳過進入）";
+  if(pendingEnter||(window.__ev&&window.__ev.state==="closed"))enterSite();
+ }catch(err){try{weak=true;deviceTier=0;buildQueue=[];buildTotal=0;buildDoneN=0;
+   buildAllDone=false;buildRunning=false;
+   buildScene();bindControls();animate();coreReady=true;
+   if(window.__ev)window.__ev.coreReady=true;
+   $("loadmsg").textContent="已用省電模式載入，點一下進入";
+   if(pendingEnter||(window.__ev&&window.__ev.state==="closed"))enterSite()}
+  catch(e2){$("err").style.display="grid"}}}
+var initDelay=(window.__ev&&window.__ev.state==="open")?700:30;
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,initDelay)});
+else setTimeout(init,initDelay);
+$("enter").onclick=function(){
+ if(window.__ev&&window.__ev.state==="open"){window.__evClose("skip");return}
+ if(coreReady)enterSite();
+ else{pendingEnter=true;$("loadmsg").textContent="場景載入中，完成自動進入…"}};
 addEventListener("pageshow",function(e){setUiHidden(false);
  if(e.persisted&&entered){/* 第二次進入（bfcache 恢復）：重置計時避免跳幀、重繪不紅框 */
   lastT=performance.now();lastRenderT=0;resize();stepLOD();renderOnce();
@@ -12387,7 +12560,7 @@ function showTeach(){
  var thinkRows=SPOTS.map(function(s){var t=SPOT_THINK[s.id];if(!t)return "";
   return '<button type="button" class="wide" data-pact="spot" data-arg="'+s.id+'">'+s.icon+" "+s.name+"<br><small>🤔 "+t.q+"</small></button>"}).join("");
  openPanel("<h2>🎒 教學閉環</h2><p class='note'>網站教學影片、教師模式、學習單、證書成績、注音大字朗讀、景點想一想、小地圖搜尋分類，一次到位。</p>"+
- "<div class='teachSec'><h3>🎬 網站教學影片</h3><p class='note'>約1分30秒，帶你認識這個網站怎麼玩、怎麼教。點下面按鈕會開啟 YouTube 教學影片（新分頁播放）；本站音樂與朗讀會自動停止，看完切回這個分頁繼續逛小鎮。</p>"+
+ "<div class='teachSec'><h3>🎬 網站教學影片</h3><p class='note'>約1分30秒，帶你認識這個網站怎麼玩、怎麼教。進入網站時會先自動開啟教學影片浮窗（預設720p，可放大、關閉跳過）；之後想再看，點下面按鈕開啟 YouTube 教學影片（新分頁播放），本站音樂與朗讀會自動停止。</p>"+
  "<div class='row'><a class='teachVideoLink' href='https://youtu.be/8ZzHndaWEzg' target='_blank' rel='noopener'>▶ 在 YouTube 播放網站教學影片</a></div></div>"+
  "<div class='teachSec'><h3>👩‍🏫 教師模式</h3><p class='note'>開啟後：問答題顯示正解提示、景點想一想顯示引導提示，方便課堂討論。</p>"+
  "<div class='row'><button type='button' id='tglTeacher' class='gold' data-pact='teachToggle'>"+(teacherMode?"✅ 教師模式：開":"⬜ 教師模式：關")+"</button></div></div>"+
